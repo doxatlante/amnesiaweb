@@ -23,7 +23,7 @@ a:focus-visible{outline:3px solid #3DF5C4;outline-offset:3px}
 </style>
 </head>
 <body>
-<div style="box-sizing: border-box; min-height: 100vh; background: #0B0F14; color: #F2F5F8; font-family: 'Inter', sans-serif">
+<div style="box-sizing: border-box; min-height: 100vh; position: relative; z-index: 1; background: transparent; color: #F2F5F8; font-family: 'Inter', sans-serif">
 <div style="max-width: 760px; margin: 0 auto; padding: 72px 24px 48px; display: flex; flex-direction: column">
 <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px">
 <svg role="img" aria-label="Логотип AMNESIA" viewBox="-4 -4 208 248" width="78" height="93"><path fill="none" stroke="#3DF5C4" stroke-width="10" d="M100 0 L200 36 V120 C200 180 156 220 100 240 C44 220 0 180 0 120 V36 Z"/><circle cx="100" cy="102" r="22" fill="#3DF5C4"/><path d="M90 118 L110 118 L118 166 L82 166 Z" fill="#3DF5C4"/></svg>
@@ -45,5 +45,82 @@ a:focus-visible{outline:3px solid #3DF5C4;outline-offset:3px}
 <div style="margin-top: 64px; text-align: center; font-size: 16px; color: #9AA7B4">© AMNESIA PRODUCT</div>
 </div>
 </div>
+<script>
+(function () {
+  var c = document.createElement('canvas');
+  c.setAttribute('aria-hidden', 'true');
+  c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none';
+  document.body.insertBefore(c, document.body.firstChild);
+  var x = c.getContext('2d'), W, H, dpr, N = [], mx = -999, my = -999, LINK = 150, REACH = 210;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.max(30, Math.min(120, Math.round(W * H / 14000)));
+    N = [];
+    for (var i = 0; i < n; i++) N.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, m: 0 });
+    draw();
+  }
+  function near(px, py, k) {
+    for (var i = 0; i < N.length; i++) {
+      var d = Math.hypot(N[i].x - px, N[i].y - py);
+      if (d < REACH) { var v = (1 - d / REACH) * k; if (v > N[i].m) N[i].m = v; }
+    }
+  }
+  function cursorLines(px, py, k) {
+    for (var i = 0; i < N.length; i++) {
+      var d = Math.hypot(N[i].x - px, N[i].y - py);
+      if (d < REACH) {
+        x.strokeStyle = 'rgba(61,245,196,' + ((1 - d / REACH) * 0.55 * k).toFixed(3) + ')';
+        x.lineWidth = 1.2; x.beginPath(); x.moveTo(px, py); x.lineTo(N[i].x, N[i].y); x.stroke();
+      }
+    }
+  }
+  function draw(gx, gy) {
+    x.clearRect(0, 0, W, H);
+    var i, j, a, b, d, t;
+    for (i = 0; i < N.length; i++) for (j = i + 1; j < N.length; j++) {
+      a = N[i]; b = N[j]; d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < LINK) {
+        t = 1 - d / LINK;
+        var hot = Math.min(a.m, b.m);
+        x.strokeStyle = hot > 0.05 ? 'rgba(61,245,196,' + (t * (0.12 + hot * 0.75)).toFixed(3) + ')' : 'rgba(154,167,180,' + (t * 0.12).toFixed(3) + ')';
+        x.lineWidth = 1; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
+      }
+    }
+    if (mx > -900) cursorLines(mx, my, 1);
+    if (gx !== undefined) cursorLines(gx, gy, 0.55);
+    for (i = 0; i < N.length; i++) {
+      a = N[i];
+      x.fillStyle = a.m > 0.05 ? 'rgba(61,245,196,' + (0.35 + a.m * 0.65).toFixed(3) + ')' : 'rgba(154,167,180,0.35)';
+      x.beginPath(); x.arc(a.x, a.y, 1.6 + a.m * 1.8, 0, 6.2832); x.fill();
+    }
+  }
+  var last = 0;
+  function frame(t) {
+    var dt = Math.min(0.05, (t - last) / 1000) * 60; last = t;
+    var decay = Math.pow(0.975, dt);
+    var gx = W * (0.5 + 0.4 * Math.sin(t / 4300)), gy = H * (0.5 + 0.35 * Math.sin(t / 3100 + 1));
+    for (var i = 0; i < N.length; i++) {
+      var a = N[i];
+      a.x += a.vx * dt; a.y += a.vy * dt;
+      if (a.x < 0 || a.x > W) a.vx *= -1;
+      if (a.y < 0 || a.y > H) a.vy *= -1;
+      a.m *= decay;
+    }
+    if (mx > -900) near(mx, my, 1);
+    near(gx, gy, 0.7);
+    draw(gx, gy);
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', size);
+  window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', function () { mx = my = -999; });
+  size();
+  if (!reduce) requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
