@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка ссылок и файлов — AMNESIA PRODUCT</title>
+<meta name="description" content="Проверьте подозрительную ссылку или файл: разбор признаков обмана прямо в браузере, без загрузки файлов и без открытия ссылок.">
+<meta name="theme-color" content="#0B0F14">
+<meta property="og:title" content="Проверка ссылок и файлов — AMNESIA PRODUCT">
+<meta property="og:description" content="Разбор подозрительных ссылок и файлов прямо в браузере.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 224 264'%3E%3Crect x='-12' y='-12' width='224' height='264' fill='%230B0F14'/%3E%3Cpath d='M100 0 L200 36 V120 C200 180 156 220 100 240 C44 220 0 180 0 120 V36 Z' fill='none' stroke='%233DF5C4' stroke-width='12'/%3E%3Ccircle cx='100' cy='102' r='22' fill='%233DF5C4'/%3E%3Cpath d='M90 118 L110 118 L118 166 L82 166 Z' fill='%233DF5C4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Inter:wght@400;600&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:#0B0F14}
+body{color:#F2F5F8;font-family:'Inter',system-ui,sans-serif;line-height:1.5}
+a{color:inherit;text-decoration:none}
+a:hover{opacity:.85}
+:focus-visible{outline:3px solid #3DF5C4;outline-offset:3px}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:24px}
+.back{font-size:16px;font-weight:600;color:#3DF5C4;align-self:flex-start}
+.head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;margin:16px 0 8px}
+h1{margin:0;font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(30px,5vw,48px);line-height:1.1;letter-spacing:-.02em}
+h1 span{color:#3DF5C4}
+.lead{margin:0;font-size:18px;color:#9AA7B4;max-width:560px}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.24em;color:#3DF5C4;text-transform:uppercase}
+.card{background:#131A22;border:2px solid #1F2A35;border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:18px}
+h2{margin:0;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em}
+.out{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+.pw{flex:1 1 280px;min-height:64px;padding:14px 18px;background:#0B0F14;border:2px solid #1F2A35;border-radius:18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;word-break:break-all;display:flex;align-items:center}
+.btn{min-height:48px;padding:0 24px;border-radius:999px;border:2px solid #3DF5C4;background:transparent;color:#3DF5C4;font:600 17px 'Inter',sans-serif;cursor:pointer}
+.btn:hover{opacity:.85}
+.btn.primary{background:#3DF5C4;color:#0B0F14}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:8px}
+label,.lab{font-size:16px;font-weight:600}
+input[type=range]{width:100%;accent-color:#3DF5C4;height:32px}
+.len{display:flex;align-items:center;gap:16px}
+.len output{min-width:44px;text-align:right;font-weight:600;color:#3DF5C4;font-size:20px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;background:#0B0F14;border:2px solid #1F2A35;border-radius:14px;font-size:16px;font-weight:400;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:#3DF5C4}
+.meter{height:10px;background:#0B0F14;border-radius:999px;overflow:hidden;border:2px solid #1F2A35}
+.meter i{display:block;height:100%;width:0;border-radius:999px;background:#3DF5C4;transition:width .2s,background .2s}
+.mt{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#9AA7B4;flex-wrap:wrap}
+.mt b{color:#F2F5F8}
+.inp{flex:1 1 260px;min-height:56px;padding:0 18px;background:#0B0F14;border:2px solid #1F2A35;border-radius:18px;color:#F2F5F8;font:400 20px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.res{min-height:56px;padding:16px 18px;border-radius:18px;background:#0B0F14;border:2px solid #1F2A35;font-size:17px;color:#9AA7B4}
+.res.ok{border-color:#3DF5C4;color:#F2F5F8}
+.res.bad{border-color:#FF6B6B;color:#F2F5F8}
+.res.warn{border-color:#FFB84D;color:#F2F5F8}
+.note{font-size:15px;color:#9AA7B4;margin:0}
+.note b{color:#F2F5F8}
+.msg{min-height:22px;font-size:15px;color:#3DF5C4}
+.foot{text-align:center;color:#9AA7B4;font-size:15px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+
+.lvl{display:flex;align-items:center;gap:12px;font-family:'Unbounded',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.dot{width:16px;height:16px;border-radius:999px;flex:none;background:#3DF5C4}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.list li{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:#F2F5F8}
+.list li i{flex:none;width:10px;height:10px;border-radius:999px;margin-top:8px;background:#FFB84D}
+.list li i.hi{background:#FF6B6B}.list li i.ok{background:#3DF5C4}
+.list li span{color:#9AA7B4}
+.file{padding:14px;background:#0B0F14;border:2px dashed #1F2A35;border-radius:18px;color:#9AA7B4;font-size:16px;width:100%}
+.file::file-selector-button{margin-right:14px;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid #3DF5C4;background:transparent;color:#3DF5C4;font:600 16px 'Inter',sans-serif;cursor:pointer}
+.hash{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;padding:12px 14px;background:#0B0F14;border:2px solid #1F2A35;border-radius:14px;color:#F2F5F8}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="index.html">← AMNESIA PRODUCT</a>
+<header class="head">
+<svg role="img" aria-label="Логотип AMNESIA" viewBox="-4 -4 208 248" width="56" height="67"><path fill="none" stroke="#3DF5C4" stroke-width="10" d="M100 0 L200 36 V120 C200 180 156 220 100 240 C44 220 0 180 0 120 V36 Z"/><circle cx="100" cy="102" r="22" fill="#3DF5C4"/><path d="M90 118 L110 118 L118 166 L82 166 Z" fill="#3DF5C4"/></svg>
+<div class="eyebrow">AMNESIA Tools</div>
+<h1>Ссылки <span>и файлы</span></h1>
+<p class="lead">Проверьте подозрительную ссылку или файл до того, как открыть. Разбор идёт в вашем браузере, мы ничего не открываем и не сохраняем.</p>
+</header>
+
+<section class="card" aria-labelledby="lk">
+<h2 id="lk">Проверка ссылки</h2>
+<p class="note">Вставьте адрес из сообщения, письма или объявления. Мы не переходим по ссылке, а только ищем в самом адресе признаки обмана.</p>
+<div class="row">
+<input class="inp" id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ссылка для проверки" placeholder="https://example.com/...">
+<button class="btn primary" id="chkurl" type="button">Проверить</button>
+</div>
+<div class="res" id="ures" role="status" aria-live="polite">Результат появится здесь.</div>
+<ul class="list" id="ulist"></ul>
+<div class="btnrow" id="uext" hidden></div>
+<p class="note">Если признаков нет, это не гарантия безопасности. Не вводите пароли и данные карты на сайтах, которым не доверяете, даже если проверка ничего не нашла.</p>
+</section>
+
+<section class="card" aria-labelledby="fl">
+<h2 id="fl">Проверка файла</h2>
+<p class="note">Выберите файл: мы посмотрим на его имя и тип и посчитаем отпечаток (хэш SHA-256) на вашем устройстве. <b>Сам файл никуда не загружается.</b></p>
+<input class="file" id="file" type="file" aria-label="Файл для проверки">
+<div class="res" id="fres" role="status" aria-live="polite">Результат появится здесь.</div>
+<ul class="list" id="flist"></ul>
+<div id="fhash" hidden>
+<div class="lab" style="margin-bottom:8px">SHA-256</div>
+<div class="hash" id="hashv"></div>
+</div>
+<div class="btnrow" id="fext" hidden></div>
+<p class="note">Если файла нет в базе VirusTotal, это не значит, что он безопасен. Файлы от незнакомых людей лучше не открывать совсем. Эта проверка не заменяет антивирус.</p>
+</section>
+
+<p class="foot">Кнопки «Проверить в VirusTotal» и «Проверить в Google» откроют сторонние сайты в новой вкладке, и им будет передан адрес или хэш.</p>
+</main>
+<script>
+(function(){
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var SHORT=['bit.ly','t.co','tinyurl.com','goo.gl','is.gd','ow.ly','cutt.ly','clck.ru','vk.cc','rebrand.ly','t.ly','shorturl.at','tiny.cc','bitly.com'];
+var TLD=['zip','mov','xyz','top','click','loan','work','gq','cf','tk','ml','ga','icu','rest','support','monster','cyou','cfd','sbs'];
+var SLD=['co.uk','org.uk','com.au','com.br','co.jp','co.in','com.cn','com.tr','com.ua','com.ru','net.ru','org.ru','co.kr','com.mx','co.za'];
+var BR={telegram:['telegram.org','t.me','telegram.me'],instagram:['instagram.com'],whatsapp:['whatsapp.com','whatsapp.net','wa.me'],youtube:['youtube.com','youtu.be'],tiktok:['tiktok.com'],paypal:['paypal.com'],binance:['binance.com'],discord:['discord.com','discord.gg','discordapp.com'],vk:['vk.com','vk.ru','vk.me','vkontakte.ru'],sberbank:['sberbank.ru','sberbank.com'],sber:['sber.ru','sberbank.ru'],tinkoff:['tinkoff.ru','tbank.ru'],gosuslugi:['gosuslugi.ru'],yandex:['yandex.ru','yandex.com','ya.ru','yandex.net','yandex.by','yandex.kz'],facebook:['facebook.com','fb.com'],steam:['steampowered.com','steamcommunity.com']};
+var KW=['login','signin','verify','secure','account','update','confirm','wallet','password','bonus','prize','gift','giveaway','airdrop','support','recovery','unlock'];
+var DLEXT=['exe','apk','msi','scr','bat','cmd','js','vbs','jar','dmg','pkg','lnk','iso','ps1','hta'];
+function reg(h){var p=h.split('.');if(p.length<=2)return h;var l2=p.slice(-2).join('.');return SLD.indexOf(l2)>=0?p.slice(-3).join('.'):l2}
+function norm(h){return h.replace(/vv/g,'w').replace(/rn/g,'m').replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/5/g,'s').replace(/4/g,'a')}
+function levelOf(score,kind){
+  var f=kind==='file';
+  if(score>=6)return{c:'bad',col:'#FF6B6B',t:'Много тревожных признаков',d:f?'Лучше не открывать и не запускать этот файл.':'Лучше не открывать эту ссылку и ничего на ней не вводить.'};
+  if(score>=3)return{c:'warn',col:'#FFB84D',t:'Есть признаки риска',d:f?'Открывайте только если полностью уверены в отправителе.':'Откройте только если уверены в отправителе, и ничего не вводите.'};
+  if(score>=1)return{c:'warn',col:'#FFB84D',t:'Небольшие замечания',d:f?'Внимательно проверьте, откуда пришёл файл.':'Внимательно проверьте адрес и отправителя.'};
+  return{c:'ok',col:'#3DF5C4',t:'Явных признаков не найдено',d:f?'Это не гарантия: вредоносные файлы часто выглядят обычно.':'Это не гарантия: мошенники делают и аккуратные ссылки.'};
+}
+function render(listEl,resEl,items,score,kind){
+  var L=levelOf(score,kind);
+  resEl.className='res '+L.c;
+  resEl.innerHTML='<div class="lvl"><span class="dot" style="background:'+L.col+'"></span>'+esc(L.t)+'</div><div style="margin-top:8px;color:#9AA7B4">'+esc(L.d)+'</div>';
+  listEl.innerHTML=items.map(function(i){return '<li><i class="'+(i.w>=3?'hi':(i.w===0?'ok':''))+'"></i><div>'+esc(i.t)+(i.d?'<br><span>'+esc(i.d)+'</span>':'')+'</div></li>'}).join('');
+}
+function analyze(raw){
+  var s=raw.trim();if(!s)return null;
+  var hasScheme=/^[a-z][a-z0-9+.-]*:\/\//i.test(s);
+  var u;try{u=new URL(hasScheme?s:'http://'+s)}catch(e){return{err:'Не получилось разобрать адрес. Проверьте, что он скопирован полностью.'}}
+  if(u.protocol!=='http:'&&u.protocol!=='https:')return{err:'Мы проверяем только адреса сайтов (http и https).'};
+  var items=[],score=0;function add(w,t,d){score+=w;items.push({w:w,t:t,d:d})}
+  var host=u.hostname.toLowerCase(),path=u.pathname+u.search;
+  if(host.indexOf('.')<0&&host.indexOf(':')<0)return{err:'Похоже, это не адрес сайта. Проверьте, что ссылка скопирована полностью.'};
+  if(u.protocol==='http:'&&hasScheme)add(1,'Соединение не защищено (http)','Данные, которые вы вводите, могут перехватить.');
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)||host.indexOf(':')>=0)add(3,'Вместо названия сайта указан числовой адрес','Настоящие сервисы почти всегда используют понятные названия.');
+  if(u.username||u.password)add(3,'В адресе есть «@» или данные для входа','Так прячут настоящий сайт: всё до «@» ничего не значит, важна часть после.');
+  if(host.indexOf('xn--')>=0)add(3,'В названии есть похожие на обычные символы из других алфавитов','Такие адреса часто выдают себя за известные сайты.');
+  var labels=host.split('.');
+  if(labels.length>=5)add(2,'Слишком много поддоменов в адресе','Длинные цепочки через точку помогают спрятать настоящий домен.');
+  if((host.match(/-/g)||[]).length>=3)add(1,'Много дефисов в названии сайта');
+  var r=reg(host);
+  if(SHORT.indexOf(r)>=0||SHORT.indexOf(host)>=0)add(2,'Это сокращённая ссылка','Она скрывает, куда ведёт. Не открывайте, если не знаете отправителя.');
+  var tld=labels[labels.length-1];
+  if(TLD.indexOf(tld)>=0)add(1,'Зона .'+tld+' чаще других встречается в спаме','Само по себе это ничего не доказывает.');
+  var kwh=KW.filter(function(k){return host.indexOf(k)>=0});
+  if(kwh.length)add(2,'В названии сайта есть слова «'+kwh.slice(0,3).join('», «')+'»','Мошеннические сайты часто так выглядят «официальнее».');
+  else{var kwp=KW.filter(function(k){return path.toLowerCase().indexOf(k)>=0});if(kwp.length)add(1,'В адресе есть слова «'+kwp.slice(0,2).join('», «')+'»')}
+  var tokens=host.split(/[.\-]/),nh=norm(host);
+  Object.keys(BR).forEach(function(b){
+    var inHost=tokens.indexOf(b)>=0||(b.length>=6&&host.indexOf(b)>=0);
+    var official=BR[b].indexOf(r)>=0;
+    if(inHost&&!official)add(4,'В адресе есть название «'+b+'», но сайт принадлежит другому домену ('+r+')','Проверьте, тот ли это сайт, за который его выдают.');
+    else if(!inHost&&b.length>=5&&nh.indexOf(b)>=0&&BR[b].indexOf(r)<0)add(4,'Адрес похож на «'+b+'» с подменой букв цифрами','Например, «l» заменена на «1» или «o» на «0».');
+  });
+  if(u.port&&u.port!=='80'&&u.port!=='443')add(1,'Нестандартный порт в адресе (:'+u.port+')');
+  if(raw.length>120)add(1,'Очень длинный адрес','В длинных ссылках легко спрятать лишнее.');
+  if(/[?&=](https?%3a|https?:)/i.test(u.search)||/https?:\/\//i.test(u.pathname))add(1,'Внутри адреса спрятан другой адрес','Так иногда перенаправляют на сторонние сайты.');
+  var ext=(u.pathname.split('.').pop()||'').toLowerCase();
+  if(u.pathname.indexOf('.')>=0&&DLEXT.indexOf(ext)>=0)add(2,'Ссылка ведёт на файл типа .'+ext,'Такие файлы могут запускать программы. Скачивайте только с официальных сайтов.');
+  if(!items.length)items.push({w:0,t:'В адресе не нашлось типичных признаков обмана'});
+  return{u:u,items:items,score:score};
+}
+function ext(el,links){el.hidden=false;el.innerHTML=links.map(function(l){return '<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(l[1])+'">'+esc(l[0])+'</a>'}).join('')}
+$('chkurl').addEventListener('click',run);
+$('url').addEventListener('keydown',function(e){if(e.key==='Enter')run()});
+function run(){
+  var v=$('url').value,a=analyze(v);
+  if(!a){$('ures').className='res warn';$('ures').textContent='Вставьте ссылку для проверки.';$('ulist').innerHTML='';$('uext').hidden=true;return}
+  if(a.err){$('ures').className='res warn';$('ures').textContent=a.err;$('ulist').innerHTML='';$('uext').hidden=true;return}
+  render($('ulist'),$('ures'),a.items,a.score);
+  var href=a.u.href;
+  ext($('uext'),[['Проверить в VirusTotal','https://www.virustotal.com/gui/search/'+encodeURIComponent(href)],['Проверить в Google','https://transparencyreport.google.com/safe-browsing/search?url='+encodeURIComponent(href)]]);
+}
+var FX=['exe','scr','com','pif','msi','bat','cmd','ps1','vbs','vbe','js','jse','wsf','hta','jar','apk','dmg','pkg','lnk','iso','img','reg','dll','cpl','msix','appx','chm'];
+var MACRO=['docm','xlsm','pptm','dotm'];
+var ARC=['zip','rar','7z','tar','gz'];
+var DOC=['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','jpg','jpeg','png','gif','mp3','mp4','rtf'];
+function size(n){return n<1024?n+' Б':n<1048576?(n/1024).toFixed(1)+' КБ':(n/1048576).toFixed(1)+' МБ'}
+$('file').addEventListener('change',function(){
+  var f=this.files[0];$('fhash').hidden=true;$('fext').hidden=true;
+  if(!f){return}
+  var items=[],score=0;function add(w,t,d){score+=w;items.push({w:w,t:t,d:d})}
+  var name=f.name,parts=name.split('.'),ext_=parts.length>1?parts.pop().toLowerCase():'',prev=parts.length>1?parts[parts.length-1].toLowerCase():'';
+  if(/[\u202e\u202d\u200f]/.test(name))add(6,'В названии есть скрытый символ, который меняет порядок букв','Так расширение маскируют под безобидное.');
+  if(FX.indexOf(ext_)>=0&&DOC.indexOf(prev)>=0)add(6,'Двойное расширение: «.'+prev+'.'+ext_+'»','Файл выглядит как документ, а на деле запускается как программа.');
+  else if(FX.indexOf(ext_)>=0)add(3,'Файл типа .'+ext_+' может запускать программы','Открывайте такие файлы только из надёжных источников.');
+  else if(MACRO.indexOf(ext_)>=0)add(2,'Документ с макросами (.'+ext_+')','Макросы могут выполнять вредоносные действия. Не включайте их без необходимости.');
+  else if(ARC.indexOf(ext_)>=0)add(1,'Архив (.'+ext_+')','В архиве может быть что угодно. Посмотрите содержимое перед открытием.');
+  if(/\s{3,}\.[a-z0-9]+$/i.test(name))add(2,'В названии много пробелов перед расширением','Так прячут настоящее расширение.');
+  if(f.size===0)add(1,'Файл пустой');
+  if(!items.length)items.push({w:0,t:'По названию и типу ничего подозрительного не видно'});
+  render($('flist'),$('fres'),items,score,'file');
+  $('fres').insertAdjacentHTML('afterbegin','<div style="margin-bottom:10px;color:#9AA7B4">'+esc(name)+' · '+size(f.size)+'</div>');
+  if(f.size>314572800){$('fres').insertAdjacentHTML('beforeend','<div style="margin-top:8px;color:#9AA7B4">Файл больше 300 МБ, отпечаток считать не будем.</div>');return}
+  if(!(window.crypto&&crypto.subtle)){$('fres').insertAdjacentHTML('beforeend','<div style="margin-top:8px;color:#9AA7B4">Отпечаток недоступен: откройте страницу по защищённому адресу (https).</div>');return}
+  $('hashv').textContent='Считаем…';$('fhash').hidden=false;
+  f.arrayBuffer().then(function(b){return crypto.subtle.digest('SHA-256',b)}).then(function(d){
+    var h=Array.prototype.map.call(new Uint8Array(d),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+    $('hashv').textContent=h;
+    ext($('fext'),[['Проверить в VirusTotal','https://www.virustotal.com/gui/file/'+h]]);
+  }).catch(function(){$('hashv').textContent='Не удалось посчитать отпечаток.'});
+});
+})();
+</script>
+<script>
+(function () {
+  var c = document.createElement('canvas');
+  c.setAttribute('aria-hidden', 'true');
+  c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none';
+  document.body.insertBefore(c, document.body.firstChild);
+  var x = c.getContext('2d'), W, H, dpr, N = [], mx = -999, my = -999, LINK = 150, REACH = 210;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.max(30, Math.min(120, Math.round(W * H / 14000)));
+    N = [];
+    for (var i = 0; i < n; i++) N.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, m: 0 });
+    draw();
+  }
+  function near(px, py, k) {
+    for (var i = 0; i < N.length; i++) {
+      var d = Math.hypot(N[i].x - px, N[i].y - py);
+      if (d < REACH) { var v = (1 - d / REACH) * k; if (v > N[i].m) N[i].m = v; }
+    }
+  }
+  function cursorLines(px, py, k) {
+    for (var i = 0; i < N.length; i++) {
+      var d = Math.hypot(N[i].x - px, N[i].y - py);
+      if (d < REACH) {
+        x.strokeStyle = 'rgba(61,245,196,' + ((1 - d / REACH) * 0.55 * k).toFixed(3) + ')';
+        x.lineWidth = 1.2; x.beginPath(); x.moveTo(px, py); x.lineTo(N[i].x, N[i].y); x.stroke();
+      }
+    }
+  }
+  function draw(gx, gy) {
+    x.clearRect(0, 0, W, H);
+    var i, j, a, b, d, t;
+    for (i = 0; i < N.length; i++) for (j = i + 1; j < N.length; j++) {
+      a = N[i]; b = N[j]; d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < LINK) {
+        t = 1 - d / LINK;
+        var hot = Math.min(a.m, b.m);
+        x.strokeStyle = hot > 0.05 ? 'rgba(61,245,196,' + (t * (0.12 + hot * 0.75)).toFixed(3) + ')' : 'rgba(154,167,180,' + (t * 0.12).toFixed(3) + ')';
+        x.lineWidth = 1; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
+      }
+    }
+    if (mx > -900) cursorLines(mx, my, 1);
+    if (gx !== undefined) cursorLines(gx, gy, 0.55);
+    for (i = 0; i < N.length; i++) {
+      a = N[i];
+      x.fillStyle = a.m > 0.05 ? 'rgba(61,245,196,' + (0.35 + a.m * 0.65).toFixed(3) + ')' : 'rgba(154,167,180,0.35)';
+      x.beginPath(); x.arc(a.x, a.y, 1.6 + a.m * 1.8, 0, 6.2832); x.fill();
+    }
+  }
+  var last = 0;
+  function frame(t) {
+    var dt = Math.min(0.05, (t - last) / 1000) * 60; last = t;
+    var decay = Math.pow(0.975, dt);
+    var gx = W * (0.5 + 0.4 * Math.sin(t / 4300)), gy = H * (0.5 + 0.35 * Math.sin(t / 3100 + 1));
+    for (var i = 0; i < N.length; i++) {
+      var a = N[i];
+      a.x += a.vx * dt; a.y += a.vy * dt;
+      if (a.x < 0 || a.x > W) a.vx *= -1;
+      if (a.y < 0 || a.y > H) a.vy *= -1;
+      a.m *= decay;
+    }
+    if (mx > -900) near(mx, my, 1);
+    near(gx, gy, 0.7);
+    draw(gx, gy);
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', size);
+  window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', function () { mx = my = -999; });
+  size();
+  if (!reduce) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
